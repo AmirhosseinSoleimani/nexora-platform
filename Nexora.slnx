@@ -1,0 +1,29 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Nexora.Api/Nexora.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Catalog/">
+    <Project Path="src/Modules/Catalog/Nexora.Catalog.Application/Nexora.Catalog.Application.csproj" />
+    <Project Path="src/Modules/Catalog/Nexora.Catalog.Domain/Nexora.Catalog.Domain.csproj" />
+    <Project Path="src/Modules/Catalog/Nexora.Catalog.Infrastructure/Nexora.Catalog.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Identity/">
+    <Project Path="src/Modules/Identity/Nexora.Identity.Application/Nexora.Identity.Application.csproj" />
+    <Project Path="src/Modules/Identity/Nexora.Identity.Domain/Nexora.Identity.Domain.csproj" />
+    <Project Path="src/Modules/Identity/Nexora.Identity.Infrastructure/Nexora.Identity.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Organization/">
+    <Project Path="src/Modules/Organization/Nexora.Organization.Application/Nexora.Organization.Application.csproj" />
+    <Project Path="src/Modules/Organization/Nexora.Organization.Domain/Nexora.Organization.Domain.csproj" />
+    <Project Path="src/Modules/Organization/Nexora.Organization.Infrastructure/Nexora.Organization.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Ticket/">
+    <Project Path="src/Modules/Ticket/Nexora.Ticket.Application/Nexora.Ticket.Application.csproj" />
+    <Project Path="src/Modules/Ticket/Nexora.Ticket.Domain/Nexora.Ticket.Domain.csproj" />
+    <Project Path="src/Modules/Ticket/Nexora.Ticket.Infrastructure/Nexora.Ticket.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Nexora.Tests/Nexora.Tests.csproj" />
+  </Folder>
+</Solution>

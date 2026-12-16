@@ -1,5 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+  <ItemGroup>
+    <ProjectReference Include="..\Nexora.Ticket.Domain\Nexora.Ticket.Domain.csproj" />
+    <ProjectReference Include="..\Nexora.Ticket.Application\Nexora.Ticket.Application.csproj" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

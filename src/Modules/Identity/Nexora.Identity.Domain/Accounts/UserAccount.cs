@@ -10,9 +10,15 @@ public sealed class UserAccount
         Status = AccountStatus.PendingVerification;
         CreatedAt = DateTimeOffset.UtcNow;
     }
-    public void MarkEmailAsVerified() 
+    public Guid Id { get; private set; }
+    public string Email { get; private set; }
+    public AccountStatus Status { get; private set;  }
+    public DateTimeOffset? EmailVerifiedAt { get; private set; }
+    public DateTimeOffset CreatedAt { get; private set; }
+    public EmailChangeRequest? CurrentEmailChangeRequest { get; private set; }
+    public void MarkEmailAsVerified()
     {
-        if (Status != AccountStatus.PendingVerification) 
+        if (Status != AccountStatus.PendingVerification)
         {
             throw new InvalidOperationException(
                 "Account is not pending verification."
@@ -28,6 +34,8 @@ public sealed class UserAccount
             throw new InvalidOperationException(
                 "Only active accounts can be disabled.");
         }
+        CurrentEmailChangeRequest?.Cancel();
+        CurrentEmailChangeRequest = null;
         Status = AccountStatus.Disabled;
     }
     public void Reactivate()
@@ -44,9 +52,69 @@ public sealed class UserAccount
         }
         Status = AccountStatus.Active;
     }
-    public Guid Id { get; private set; }
-    public string Email { get; private set; }
-    public AccountStatus Status { get; private set;  }
-    public DateTimeOffset? EmailVerifiedAt { get; private set; }
-    public DateTimeOffset CreatedAt { get; private set; }
+    public Guid RequestEmailChange(
+        string newEmail,
+        DateTimeOffset now,
+        TimeSpan lifeTime)
+    {
+        if (Status != AccountStatus.Active)
+            throw new InvalidOperationException(
+                "Only active accounts can change their email.");
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(newEmail);
+
+        var candidate = newEmail.Trim();
+
+        if (string.Equals(
+            Email,
+            candidate,
+            StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException(
+                "New email must differ from current eamil.");
+
+        var newRequest = new EmailChangeRequest(
+            candidate,
+            now,
+            lifeTime
+            );
+
+        CurrentEmailChangeRequest?.Cancel();
+        CurrentEmailChangeRequest = newRequest;
+
+        return newRequest.Id;
+
+    }
+
+    public void ApplyVerifiedEmailChange(
+        Guid requestId,
+        DateTimeOffset verifiedAt)
+    {
+        if (Status != AccountStatus.Active)
+            throw new InvalidOperationException(
+                "Only active accounts can confirm email changes.");
+
+        var request = CurrentEmailChangeRequest;
+
+        if (request is null || request.Id != requestId)
+            throw new InvalidOperationException(
+                "Email change request was not found.");
+
+        request.Confirm(verifiedAt);
+
+        Email = request.NewEmail;
+        EmailVerifiedAt = verifiedAt;
+        CurrentEmailChangeRequest = null;
+    }
+
+    public void CancelEmailChange(Guid requestId)
+    {
+        var request = CurrentEmailChangeRequest;
+
+        if (request is null || request.Id != requestId)
+            throw new InvalidOperationException(
+                "Email change request was not found.");
+
+        request.Cancel();
+        CurrentEmailChangeRequest = null;
+    }
 }

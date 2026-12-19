@@ -16,6 +16,12 @@ public sealed class UserAccount
     public DateTimeOffset? EmailVerifiedAt { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
     public EmailChangeRequest? CurrentEmailChangeRequest { get; private set; }
+    public PasswordCredential? PasswordCredential { get; private set; }
+
+    public bool HasPassword => PasswordCredential is not null;
+
+    public bool CanLoginWithPassword => Status == AccountStatus.Active && HasPassword;
+
     public void MarkEmailAsVerified()
     {
         if (Status != AccountStatus.PendingVerification)
@@ -52,6 +58,47 @@ public sealed class UserAccount
         }
         Status = AccountStatus.Active;
     }
+
+    public void SetInitialPassword(
+        string encodedHash,
+        DateTimeOffset setAt)
+    {
+        if (Status == AccountStatus.Disabled)
+            throw new InvalidOperationException(
+                "Disabled accounts cannot set a password");
+
+        if (HasPassword)
+            throw new InvalidOperationException(
+                "Account already has a password");
+
+        PasswordCredential = new PasswordCredential(encodedHash, setAt);
+    }
+
+    public void ChangePassword(string encodedHash, DateTimeOffset changedAt)
+    {
+        if (Status != AccountStatus.Active)
+            throw new InvalidOperationException(
+                "Only active accounts can change their password.");
+
+        var current = PasswordCredential;
+
+        if (current is null)
+            throw new InvalidOperationException(
+                "Account does not have a password.");
+
+        var replacement = new PasswordCredential(encodedHash, changedAt);
+
+        if (replacement.SetAt < current.SetAt)
+            throw new InvalidOperationException(
+                "Passwprd change time cannot precede the current password set time.");
+
+        if (string.Equals(current.EncodedHash, replacement.EncodedHash, StringComparison.Ordinal))
+            throw new InvalidOperationException(
+                "New Password credential must differ from the current credential.");
+
+        PasswordCredential = replacement;
+    }
+
     public Guid RequestEmailChange(
         string newEmail,
         DateTimeOffset now,

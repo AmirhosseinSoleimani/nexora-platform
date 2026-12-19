@@ -17,9 +17,7 @@ public sealed class AuthenticationSession
                 nameof(userAccountId));
 
         if (lifetime <= TimeSpan.Zero)
-            throw new ArgumentException(
-                "Expiration must be after creation.",
-                nameof(lifetime));
+            throw new ArgumentOutOfRangeException(nameof(lifetime));
 
         Id = Guid.NewGuid();
         UserAccountId = userAccountId;

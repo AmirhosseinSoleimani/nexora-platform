@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Nexora.Identity.Tests.Domain;
+namespace Nexora.Identity.Tests.Domain.Accounts;
 
 public sealed class UserAccountTests
 {

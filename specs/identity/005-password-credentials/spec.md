@@ -1,6 +1,6 @@
 # ID-005: Password Credentials
 
-**Status:** Domain Implemented; Application Pending  
+**Status:** Domain Implemented; Password Login Application In Progress; Infrastructure Pending  
 **Module:** Identity  
 **Aggregate Root:** UserAccount  
 **Value Object:** PasswordCredential
@@ -78,18 +78,59 @@ All credential changes must be performed through UserAccount.
 
 PasswordCredential must not have an independent repository.
 
-## 7. Out of Scope
+## 7. Implementation Status
+
+### Domain — Implemented
+
+- PasswordCredential Value Object.
+- Optional credential ownership in UserAccount.
+- Initial password establishment.
+- Password credential replacement.
+- Password login eligibility rules.
+- Domain unit tests.
+
+### Application — In Progress
+
+Password Login:
+
+- LoginWithPasswordCommand introduced.
+- LoginWithPasswordHandler introduced.
+- LoginWithPasswordResult introduced.
+- Password verification abstraction introduced.
+- Account lookup contract extended.
+- Session issuance orchestration introduced.
+
+The implementation still requires dedicated unit tests, shared session issuance review, and complete security verification.
+
+Password Management:
+
+- SetInitialPassword Use Case: Pending.
+- ChangePassword Use Case: Pending.
+- Authorization and credential verification: Pending.
+- Password hash upgrade handling: Pending.
+
+### Infrastructure — Pending
+
+- Production password hashing and verification.
+- EF Core PasswordCredential mapping.
+- Password credential persistence integration.
+- Authentication security controls.
+
+## 8. Out of Scope
+
+The following capabilities are outside the scope of the ID-005 Domain implementation:
 
 - Password hashing implementation.
 - Password verification implementation.
-- Password login Use Case.
+- Password Login Use Case implementation, tracked by ID-006.
 - Password reset and account recovery.
 - Credential persistence mapping.
 - Session revocation after password changes.
 - Authentication rate limiting.
 
-## 8. Related Specifications
+## 9. Related Specifications
 
 - ID-001: User Account Lifecycle
 - ID-003: Authentication Session
 - ID-004: Refresh Token Rotation
+- ID-006: Password Login

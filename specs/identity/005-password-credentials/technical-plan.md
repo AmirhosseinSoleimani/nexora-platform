@@ -2,15 +2,15 @@
 
 ## 1. Architecture
 
-Architecture: Modular Monolith / Clean Architecture
+**Architecture:** Modular Monolith / Clean Architecture
 
-Module: Identity
+**Module:** Identity
 
-Domain Project: Nexora.Identity.Domain
+**Domain Project:** Nexora.Identity.Domain
 
-Application Project: Nexora.Identity.Application
+**Application Project:** Nexora.Identity.Application
 
-Infrastructure Project: Nexora.Identity.Infrastructure
+**Infrastructure Project:** Nexora.Identity.Infrastructure
 
 ## 2. Domain Components
 
@@ -59,43 +59,95 @@ Responsibilities:
 
 ## 4. Application Responsibilities
 
-### Establish Initial Password
+### 4.1 Establish Initial Password — Pending
 
-- Identify the account through a trusted registration or authenticated account workflow.
-- Authorize password establishment.
-- Enforce password security policy.
-- Hash the raw password securely.
-- Invoke UserAccount.SetInitialPassword.
-- Persist the aggregate.
+Workflow:
 
-### Change Password
+1. Identify the account through a trusted registration or authenticated account workflow.
+2. Authorize password establishment.
+3. Enforce the password security policy.
+4. Hash the raw password securely.
+5. Invoke UserAccount.SetInitialPassword.
+6. Persist the aggregate.
 
-- Authenticate the current user.
-- Require recent reauthentication or another approved authorization proof.
-- Verify the current password or an authorized recovery challenge.
-- Enforce password policy.
-- Hash the new password securely.
-- Invoke UserAccount.ChangePassword.
-- Persist the aggregate.
-- Apply the defined session-revocation policy.
+The Application must ensure that an unauthorized caller cannot establish credentials for another account.
 
-### Password Login
+### 4.2 Change Password — Pending
 
-- Receive account credentials.
-- Resolve the account without exposing account existence to clients.
-- Verify the account is eligible for password login.
-- Verify the supplied password using the configured Password Hasher.
-- Apply authentication abuse controls.
-- Establish an AuthenticationSession only after successful verification.
+Workflow:
+
+1. Authenticate the current user.
+2. Require recent reauthentication or another approved authorization proof.
+3. Verify the current password or an authorized recovery challenge.
+4. Enforce the password security policy.
+5. Verify that the new raw password is not the same as the current password, according to the agreed policy.
+6. Hash the new password securely.
+7. Invoke UserAccount.ChangePassword.
+8. Persist the aggregate.
+9. Apply the defined session-revocation policy.
+
+The Domain checks credential replacement rules but does not verify the current plaintext password.
+
+### 4.3 Password Login — In Progress
+
+Related specification: ID-006 Password Login.
+
+Workflow:
+
+1. Receive LoginWithPasswordCommand.
+2. Resolve UserAccount by normalized email.
+3. Retrieve the current PasswordCredential when available.
+4. Verify the supplied password using IPasswordHasher.
+5. Check UserAccount.CanLoginWithPassword.
+6. Return LoginWithPasswordResult.Rejected when authentication fails.
+7. Establish an AuthenticationSession after successful verification.
+8. Issue access and refresh credentials.
+9. Persist the session.
+10. Return LoginWithPasswordResult.Authenticated.
+
+Application components introduced:
+
+- LoginWithPasswordCommand
+- LoginWithPasswordHandler
+- LoginWithPasswordResult
+- IPasswordHasher
+- PasswordCheckResult
+- AuthenticationSessionIssuer
+
+The existing session creation workflow must be reviewed to avoid duplicate session issuance logic.
+
+Outstanding requirements:
+
+- Dedicated LoginWithPasswordHandler unit tests.
+- Complete VerifiedNeedsRehash handling.
+- Session issuance consolidation.
+- Account enumeration protection.
+- Authentication rate limiting.
+- Transaction and concurrency verification.
 
 ## 5. Infrastructure Responsibilities
 
+### Password Hashing
+
 - Implement secure password hashing and verification.
+- Use an appropriate password hashing algorithm and parameters.
 - Support password hash algorithm/version evolution.
+- Support password rehashing when older parameters are detected.
+
+### Persistence
+
 - Map PasswordCredential using EF Core as an owned or complex value.
 - Persist EncodedHash and SetAt with UserAccount.
-- Protect credential values from accidental logging.
-- Enforce persistence concurrency requirements.
+- Support accounts without PasswordCredential.
+- Enforce appropriate persistence concurrency controls.
+
+### Security
+
+- Protect raw passwords and encoded hashes from accidental logging.
+- Avoid exposing credential values in API responses.
+- Implement account enumeration mitigations.
+- Implement authentication throttling and abuse protection.
+- Protect secrets and cryptographic configuration.
 
 ## 6. Security Decisions Pending
 
@@ -107,10 +159,12 @@ The Application and Infrastructure implementation must define:
 - Session revocation behavior after password changes.
 - Password hash upgrade strategy.
 - Authentication attempt throttling.
+- Concurrent credential replacement behavior.
+- Reauthentication requirements for sensitive operations.
 
 ## 7. Testing Strategy
 
-Domain Unit Tests:
+### Domain Unit Tests — Implemented
 
 - PasswordCredential construction and equality.
 - Initial password establishment.
@@ -119,27 +173,43 @@ Domain Unit Tests:
 - Credential immutability.
 - Regression tests for account lifecycle.
 
-Application Tests:
+### Application Unit Tests — Pending
 
 - Password verification.
 - Authorization before credential changes.
 - Rejection of incorrect passwords.
 - Account enumeration protection.
 - Session issuance after successful authentication.
+- Credential upgrade behavior.
+- Validation of unsuccessful authentication results.
 
-Integration Tests:
+### Integration Tests — Pending
 
 - EF Core credential persistence.
 - Actual password hashing and verification.
 - Password changes under concurrent requests.
 - Session invalidation policy.
+- Successful password authentication through the API.
+- Rejection of unauthorized password changes.
 
 ## 8. Implementation Status
 
-Domain: Implemented
+| Component | Status |
+|---|---|
+| PasswordCredential Value Object | Implemented |
+| UserAccount Password Lifecycle | Implemented |
+| Domain Unit Tests | Implemented; execution verification required |
+| Password Login Application | In Progress |
+| SetInitialPassword Application Use Case | Pending |
+| ChangePassword Application Use Case | Pending |
+| Password Hasher Infrastructure | Pending |
+| EF Core Credential Mapping | Pending |
+| Password Login Integration Tests | Pending |
+| Password Recovery | Pending |
 
-Application: Pending
+## 9. Related Specifications
 
-Infrastructure: Pending
-
-Integration Verification: Pending
+- ID-001: User Account Lifecycle
+- ID-003: Authentication Session
+- ID-004: Refresh Token Rotation
+- ID-006: Password Login

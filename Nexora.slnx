@@ -26,4 +26,17 @@
   <Folder Name="/tests/">
     <Project Path="tests/Nexora.Tests/Nexora.Tests.csproj" />
   </Folder>
+  <Folder Name="/tests/Modules/" />
+  <Folder Name="/tests/Modules/Catalog/">
+    <Project Path="tests/Modules/Catalog/Nexora.Catalog.Tests/Nexora.Catalog.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Modules/Identity/">
+    <Project Path="tests/Modules/Identity/Nexora.Identity.Tests/Nexora.Identity.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Modules/Organization/">
+    <Project Path="tests/Modules/Organization/Nexora.Organization.Tests/Nexora.Organization.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Modules/Ticket/">
+    <Project Path="tests/Modules/Ticket/Nexora.Ticket.Tests/Nexora.Ticket.Tests.csproj" />
+  </Folder>
 </Solution>

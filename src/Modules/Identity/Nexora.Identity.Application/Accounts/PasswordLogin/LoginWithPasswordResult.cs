@@ -1,4 +1,5 @@
 ﻿using Nexora.Identity.Application.Sessions.Create;
+using Nexora.Identity.Application.Sessions.Shared;
 using System;
 using System.Collections.Generic;
 using System.Text;

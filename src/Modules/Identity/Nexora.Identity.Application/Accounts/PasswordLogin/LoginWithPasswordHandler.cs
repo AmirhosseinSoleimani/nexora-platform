@@ -1,5 +1,5 @@
-﻿using Nexora.Identity.Application.Abstractions.Persistence;
-using Nexora.Identity.Application.Abstractions.Security;
+﻿using Nexora.Identity.Application.Accounts.Contracts;
+using Nexora.Identity.Application.Accounts.Passwords.Contracts;
 using Nexora.Identity.Application.Sessions.Create;
 
 namespace Nexora.Identity.Application.Accounts.PasswordLogin;
@@ -7,7 +7,7 @@ namespace Nexora.Identity.Application.Accounts.PasswordLogin;
 public sealed class LoginWithPasswordHandler(
     IUserAccountRepository accounts,
     IPasswordHasher passwordHasher,
-    AuthenticationSessionIssuer sessionIssuer)
+    CreateAuthenticationSessionHandler createSession)
 {
     public async Task<LoginWithPasswordResult> HandleAsync(
         LoginWithPasswordCommand command,
@@ -19,24 +19,29 @@ public sealed class LoginWithPasswordHandler(
             command.Email,
             cancellationToken);
 
-        var encodedHash = account?.PasswordCredential?.EncodedHash;
+        var encodedHash =
+            account?.PasswordCredential?.EncodedHash;
 
         var passwordResult = passwordHasher.Verify(
             encodedHash,
             command.Password);
 
+        var verified = passwordResult is
+            PasswordCheckResult.Verified
+            or PasswordCheckResult.VerifiedNeedsRehash;
+
         if (account is null ||
             !account.CanLoginWithPassword ||
-            passwordResult == PasswordCheckResult.Invalid)
+            !verified)
         {
             return new LoginWithPasswordResult.Rejected();
         }
 
-        var credentials = await sessionIssuer.IssueAsync(
-            account,
+        var sessionResult = await createSession.HandleAsync(
+            new CreateAuthenticationSessionCommand(account.Id),
             cancellationToken);
 
         return new LoginWithPasswordResult.Authenticated(
-            credentials);
+            sessionResult.Credentials);
     }
 }
